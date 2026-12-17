@@ -1,0 +1,995 @@
+<!doctype html><html lang="fr"><base href="../"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Chromie — Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#24241f;background:#f7f5ef;font:15px system-ui}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:18px 4vw;border-bottom:1px solid #ccc9bf}strong{font: bold 29px Georgia;letter-spacing:-1px}i{display:inline-block;background:conic-gradient(#bc2726 25%,#e5b924 0 50%,#367852 0 75%,#13669a 0);width:25px;height:25px;border-radius:50%;vertical-align:-2px;margin-right:10px}main{display:grid;grid-template-columns:350px 1fr;min-height:calc(100vh - 74px)}aside{padding:30px}article{background:#e5e2d9;display:grid;place-content:center;padding:32px;gap:20px}canvas{width:min(79vh,calc(100vw - 430px));box-shadow:0 12px 24px #30240e30;display:block}button,select,textarea,input[type=number]{background:transparent;border:1px solid #bebcb4;border-radius:7px;padding:11px;font:inherit;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover{border-color:black}button.active,.primary{background:#22231f;color:white}nav button{border:none}textarea,select,.primary{width:100%}textarea{resize:vertical;font:20px/1.35 Georgia;background:#fffdf9}label{display:block;font-weight:600;margin:18px 0 8px}small,footer,output{font-size:13px;color:#625f56}input[type=range]{width:100%;accent-color:#252621}h1{font:34px Georgia;margin:0 0 16px}footer{margin-top:20px;line-height:1.55}input{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:19px Georgia}#dots{display:flex;flex-wrap:wrap}b{width:10px;height:10px} [hidden]{display:none!important}@media(max-width:760px){main{display:flex;flex-direction:column}article{order:-1;padding:20px}canvas{width:min(85vw,48vh)}header{padding:12px}aside{padding:22px}strong{font-size:21px}}
+
+article{align-content:start;position:sticky;top:0;align-self:start;min-height:100vh}
+#panel,#switch{width:min(74vh,calc(100vw - 430px))}
+#panel{background:#e8e1cd;padding:14px;max-height:72vh;overflow:auto}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(49px,1fr));gap:5px}
+.tile{position:relative;display:grid;aspect-ratio:1;padding:0;border:0;border-radius:0;overflow:hidden}
+.tile span{position:absolute;inset:0;display:grid;place-items:center;color:white;font:bold 25px Arial;text-shadow:0 1px 3px #111,0 0 2px #111;background:repeating-linear-gradient(169deg,#fff1 0 2px,transparent 2px 6px)}
+.tile:hover,.tile:focus{outline:2px solid #222}
+#info{margin:0 0 12px;font-size:13px;line-height:1.5}
+#switch{display:flex;gap:6px;justify-content:center}
+canvas{width:min(74vh,calc(100vw - 430px))}
+@media(max-width:760px){article{position:static;min-height:0;width:100%}#panel,#switch,canvas{width:88vw}#panel{max-height:53vh}#tiles{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}}
+#switch{flex-wrap:wrap}#switch button{padding:9px}
+#motion{width:min(74vh,calc(100vw - 430px));font-size:13px}
+#motion label{display:inline;font-size:13px}
+#motion input{accent-color:#272720}
+#motion p{margin:5px 0}
+article:has(#motion:not([hidden])){gap:9px}
+article:has(#motion:not([hidden])) canvas{width:min(57vh,calc(100vw - 430px));justify-self:center}
+@media(max-width:760px){#motion,article:has(#motion:not([hidden])) canvas{width:88vw}#switch button{font-size:13px;padding:7px}}
+#palettes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#palettes button{padding:6px;background:#fff9;font-size:13px;text-align:left}
+#palettes button[aria-pressed=true]{border-color:#222;box-shadow:inset 0 0 0 1px #222}
+#palettes span{display:flex;height:22px;border-radius:4px;overflow:hidden;margin-bottom:4px}
+#palettes b{flex:1;height:100%}#mix{display:flex;gap:4px;margin:9px 0}
+#mix input{width:20%;height:34px;border:none;padding:0;cursor:pointer;background:transparent}
+#warning{display:block;color:#9e3324}
+#art.wide{width:min(86vw,calc(100vw - 440px));max-width:1100px}
+article:has(#art.wide){grid-template-columns:minmax(0,1fr);justify-items:center}
+#meta{gap:14px;flex-wrap:wrap}
+#limit{width:88px}#part{width:auto}#parts{justify-content:center}
+@media(max-width:760px){#art.wide{width:90vw}}
+#room{width:min(100%,1120px);height:auto;box-shadow:0 6px 24px #463b2a1c}
+#distance{width:min(100%,620px);padding:0 8px}
+#distance label{margin:0}#distance input{margin:14px 0}
+#distance output{font-size:16px;font-weight:600;color:#23231e}
+#roomSave{font-size:13px;padding:8px}
+article:has(#room:not([hidden])){gap:15px;padding:22px;grid-template-columns:minmax(0,1fr);justify-items:center}
+@media(max-width:760px){article:has(#room:not([hidden])){padding:10px}}
+</style>
+<header><strong><i></i>Chromie</strong><nav><button id=create class=active>Créer</button><a href="lire/">Décoder</a><button hidden id=read>Déchiffrer</button></nav></header>
+<main><aside><div id=studio><h1>Votre œuvre</h1>
+<div id=formats style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px"><button>Auto</button><button>Tableau</button><button>Diptyque</button><button>Triptyque</button></div><label id=join><input type=checkbox id=linked checked> Fresque continue</label><select hidden id=format><option value=0>Auto · 1 à 3 panneaux</option><option value=1>Tableau unique</option><option value=2>Diptyque</option><option value=3>Triptyque</option></select>
+<section><label for=limit>Caractères par panneau</label><input id=limit type=number min=1 max=400 value=120></section><br>
+<textarea id=msg rows=3>CHAQUE VIE EST UNE HISTOIRE</textarea>
+<section><output id=count></output><button id=clearText>Effacer</button></section>
+<label>Palette</label><div id=palettes></div><details><summary style="cursor:pointer;font-size:13px;margin:9px 0">Personnaliser les cinq teintes</summary><div id=mix></div><small>Clique sur une couleur pour la modifier.</small></details><small id=warning></small><label>Composition</label><select id=mode><option value=fresco selected>Fresque · aplats et arcs</option><option value=grid>Grille 2 × 2</option><option value=mesh>Maillage fluide</option><option value=mosaic>Peinture · mosaïque organique</option></select>
+<div id=arcPanel style="margin-top:14px;padding:12px;background:#ece9df;border-radius:10px">
+<section><button id=flat type=button>Grands aplats</button><button id=rounds type=button>Arcs</button></section>
+<section><label for=arcCount>Nombre d’arcs</label><output id=howMany></output></section>
+<input id=arcCount type=range min=0 max=10 step=1 value=4>
+<section><label for=arcSize>Taille des arcs</label><output id=howLarge></output></section>
+<input id=arcSize type=range min=25 max=140 step=1 value=100></div>
+<section><label for=margin>Espace blanc</label><output id=space></output></section><input id=margin type=range min=0 max=20 value=0>
+<section><label for=warp>Déformation</label><output id=intensity></output></section><input id=warp type=range max=150 value=95>
+<section id=levels><button type=button data-v=75>Doux</button><button type=button data-v=115>Fluide</button><button type=button data-v=150>Ample</button></section>
+<label>Finition</label><select id=finish><option value=modern>Abstraction · découpes</option><option value=knife>Couteau · relief simulé</option><option value=classic selected>Peinture originale</option></select><label>Matière</label><input id=grain type=range value=52>
+<section><label for=seed>Variation</label><input type=number min=1 max=999999 id=seed value=77 style="width:110px"><button id=next>↻</button></section>
+<label>Encodage</label><select id=codec><option value=utf8>Universel · UTF-8</option><option value=latin>A–Z · avec contrôle</option></select>
+<details id=legend style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Alphabet des couleurs</summary><p id=hint style="font-size:13px"></p><div id=colors style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-size:13px"></div><p id=guide style="font-size:13px"></p><div id=letters style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px 4px;font-size:13px"></div><footer>␣ indique une espace. ↵ indique un saut de ligne. La mosaïque déforme les blocs dans leur ordre de lecture.</footer></details><br><br><div id=qrbox hidden><b style="width:auto;height:auto">Lecture sur téléphone</b><img id=codeImg alt="QR code de lecture"><p>Scanne ce code puis photographie la toile.</p><a id=qrSave>Télécharger le QR</a> · <a id=qrOpen target=_blank>Ouvrir</a></div><button class=primary id=save>Exporter le PNG · 3600 px</button><button style="width:100%;margin-top:8px" id=key>Enregistrer le manifeste JSON</button>
+<footer>Conservez les deux fichiers de la même variation. Le traitement reste local. Toute personne disposant de la paire peut lire le texte.</footer></div>
+<div hidden id=scanner><h1>Lire une œuvre</h1>Utilisez l’image entière, dans son orientation d’origine.
+<label>1 · Manifeste JSON</label><input type=file id=json accept=".json">
+<label>2 · Image</label><input type=file id=photo accept="image/*"><br><br><button class=primary id=decode>Lire les couleurs</button><pre id=result></pre><div id=dots></div></div></aside>
+<article><div id=switch><button id=wallTab>Au mur</button><button id=original>Œuvre</button><button id=verify>Voir les lettres</button><button id=animate>Maillage animé</button></div>
+<div id=motion hidden><section><button id=play>Pause</button><button id=rewind>↤ Grille</button><output id=percent></output></section>
+<input type=range id=progress min=0 max=1000 value=0 aria-label="Progression">
+<section><label><input id=wire type=checkbox checked> Arêtes</label><label><input id=nodes type=checkbox checked> Sommets</label><label><input id=yellow type=checkbox> Isoler <b id=focusColor style="display:inline-block;width:17px;height:17px;vertical-align:middle"></b></label></section>
+<p id=explain></p><p id=stats></p></div><section id=parts hidden><select id=part aria-label="Panneau à afficher et exporter"></select></section><canvas id=room hidden aria-label="Simulation de la fresque accrochée au mur"></canvas>
+<div id=distance hidden><section><label for=spacing>Espace entre les tableaux</label><output id=gapValue></output></section>
+<input id=spacing type=range min=0 max=25 step=1 value=5>
+<section><small id=totalWidth></small><button id=roomSave>Enregistrer la vue</button></section></div>
+<canvas id=art></canvas><section id=meta><small id=caption></small><small id=status></small></section></article></main>
+<section id="reader" hidden>
+<header><strong><i></i>Chromie</strong><a href="./">Atelier</a></header>
+<div class="mobile">
+<h1>Lire un tableau</h1>
+<p id=welcome>Scanne le QR de ton œuvre avec l’appareil photo du téléphone, ou importe le manifeste JSON.</p>
+<div id=legacy><label for="manifestFile">Manifeste JSON</label>
+<input id="manifestFile" type=file accept=".json,application/json"></div>
+<div class="actions"><button id="take">Photographier</button><button id="choose">Importer une image</button></div>
+<input hidden id="camera" type=file accept="image/*" capture="environment"><input hidden id="imageFile" type=file accept="image/*">
+<div id="preview" hidden>
+<p id="guidePhoto"></p><canvas id="framePhoto"></canvas>
+<div class="actions"><button id="resetPoints">Image entière</button><button id="undoPoint">Annuler le point</button></div>
+</div>
+<button id="go" class="primary">Révéler le texte</button>
+<p id="response" role=status></p><div id="message"></div>
+<button id="example">Essayer un triptyque de démonstration</button>
+<p><small>La lecture est plus fiable avec le PNG original. Pour une photo, cadre l’œuvre de face et évite les reflets. Les couleurs doivent être proches de l’original.</small></p>
+</div></section>
+<style>
+.mobile{max-width:620px;margin:auto;padding:26px 20px;font-size:16px;line-height:1.5}
+.mobile button,.mobile input{font-size:16px}
+.mobile .actions{display:flex;gap:8px;margin:18px 0}
+.actions button{flex:1;padding:12px 6px}
+#framePhoto{width:100%;height:auto;touch-action:manipulation;box-shadow:none}
+#message{font:24px/1.45 Georgia;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px}
+#response{font-weight:600}a{color:inherit}
+body.reading>header,body.reading>main{display:none}
+</style>
+<script src="qr.js"></script>
+<div id=reveal hidden><section><strong id=phase></strong><button id=dismiss>Fermer</button></section>
+<canvas id=film></canvas><div id=solo hidden></div>
+<div><input id=timeline type=range min=0 max=16500 step=10 aria-label="Progression de la lecture"><nav><button id=pauseFilm>Pause</button><button id=morph>Déformation</button><button id=again>Rejouer</button><button id=still>Grille</button><button id=only>Message</button></nav></div></div>
+<style>
+#reveal{position:fixed;inset:0;z-index:200;background:#f7f5ef;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:24px 14px max(20px,env(safe-area-inset-bottom))}
+#reveal nav{justify-content:center;gap:6px;flex-wrap:wrap}#reveal nav button{padding:10px;font-size:14px}#timeline{display:block;width:min(100%,620px);margin:0 auto 15px}#reveal section{width:min(100%,620px);margin:auto}#phase{font-size:21px}
+#film{width:100%;height:100%;object-fit:contain;box-shadow:none}
+#solo{font:clamp(23px,5vw,36px)/1.4 Georgia;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;align-self:center;max-height:100%;padding:16px;margin:auto;width:min(100%,680px)}
+#qrbox{text-align:center;background:white;border-radius:10px;padding:12px;margin:12px 0}
+#codeImg{width:min(100%,310px);display:block;margin:auto}#qrbox a{font-size:15px}
+#qrbox p{font-size:14px;margin:6px}
+</style><script>
+let palette=['#BC2726','#13669A','#367852','#E5B924','#F0EEE3'],rgb=p=>p.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)))
+function crc(bytes){let c=-1;for(let x of bytes){c^=x;for(let i=8;i--; )c=c>>>1^(c&1?0xedb88320:0)}return (~c)>>>0}
+function check(ok,msg='Lecture impossible · vérifiez les deux fichiers et leur orientation.'){if(!ok)throw Error(msg)}
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ '
+function band(N,rows,row){
+let b=Math.floor(row/2),first=Math.ceil(b*(N/4)/(rows/2)),cols=2*(Math.ceil((b+1)*(N/4)/(rows/2))-first)
+return [4*first+(row%2)*cols,cols,first]}
+const sets={
+'Riviera':['#D7341B','#067D99','#102431','#F6AE13','#F3E9D1'],
+'Atelier':['#E3472B','#203D94','#272323','#F3B535','#E3CBAD'],
+'Originelle':palette,
+'Terre cuite':['#A74832','#453238','#898652','#E39A63','#F6E6CC'],
+'Atlantique':['#195D78','#102942','#2C9893','#9ACDC0','#F5F0DC'],
+'Jardin de nuit':['#9D4264','#22223E','#356B5E','#DFA955','#F6D6BD'],
+'Provence':['#74669C','#36426A','#89A47D','#E8B75A','#F4E7D7'],
+'Sable rose':['#B95A68','#653F51','#D49279','#F2C2B9','#FFF1D8'],
+'Forêt':['#965538','#163A34','#50765A','#B1AD69','#F4EBD1'],
+'Encre et lin':['#262529','#51565C','#918B81','#C8BA9E','#F7F1DF']}
+function gap(P){let d=500
+for(let i=0;i<5;i++)for(let j=0;j<i;j++)d=Math.min(d,Math.hypot(...P[i].map((x,k)=>x-P[j][k])))
+return d}
+function build(t,codec='utf8',geometryMode='mosaic',seed=73,warp=76,grain=65,finish="classic",margin=0,arcCount=4,arcSize=100){
+let bytes=[...new TextEncoder().encode(t)],simple=codec==='latin'
+check(bytes.length<=400,'Maximum 400 octets UTF-8.')
+check(!simple||! /[^A-Z ]/.test(t),'Uniquement A–Z et espace en mode compact.')
+let digits=[],hash=crc(bytes)
+for(let n of simple?[...t].map(x=>(47*alphabet.indexOf(x)+13)%125):[1,1,bytes.length>>8,bytes.length&255,...bytes,hash>>>24,hash>>>16&255,hash>>>8&255,hash&255].map(x=>(137*x+93)%625)){
+for(let k=simple?25:125;k>=1;k/=5)digits.push(Math.floor(n/k)%5);if(simple)digits.push(digits.slice(-3).reduce((a,b)=>a+b,0)%5)}
+let direct=!simple
+if(direct)digits=digits.slice(16,-16)
+let N=digits.length,s=seed|0,r=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296),regions=[],rows=2*Math.max(1,Math.round(Math.sqrt(N/4))),m=geometryMode==='mosaic'
+let fresco=geometryMode==='fresco',count=N/4
+let phases=Array.from({length:8},()=>r()*6.283),power=geometryMode==='grid'?0:warp/100,a=Math.min(1,power),extra=Math.max(0,(power-1)/2)
+const amp=m?[.164,.061,.027,.014,.006,.003]:[.145,.066,.028,.011]
+const freq=[2,4,8,15,31,66].map(v=>v*Math.PI)
+function wave(j,z,k){
+let f=freq[j],phase=phases[(j*2+k)%8]
+return amp[j]*(m?.72*Math.sin(f*z+phase)+.28*Math.sin(f*1.52*z+phase*3):Math.sin(f*z+phase))}
+const inset=margin/100
+function edge(z,i,t){
+let q=phases[i],k=Math.min(1,power*t*.92)
+return inset*(1+k*(.46*Math.sin(z*8+q)+.2*Math.sin(z*17+phases[i+4])+.085*Math.cos(39*z+q)+.032*Math.sin(91*z+q)+.012*Math.cos(182*z+q)))}
+function F(x,y){
+if(inset){
+let top=edge(x,2,1),bottom=edge(x,3,1)
+y=(y-top)/(1-top-bottom)
+if(y<0||y>=1)return [-1,-1]
+let left=edge(y,0,1),right=edge(y,1,1)
+x=(x-left)/(1-left-right)
+if(x<0||x>=1)return [-1,-1]}
+
+if(extra){
+x+=.51*extra*Math.sin(Math.PI*x)*Math.sin(4.4*y+phases[4])
+y+=.46*extra*Math.sin(Math.PI*y)*Math.sin(5.1*x+phases[6])}
+for(let j=0;j<amp.length;j++){
+x+=a*Math.sin(Math.PI*x)*wave(j,y,0)
+y+=a*Math.sin(Math.PI*y)*wave(j,x,1)}
+return [x,y]}
+for(let row=0;row<rows;row++){
+let [,cols,first]=band(N,rows,row)
+for(let col=0;col<cols;col++){
+let x=(col+.5)/cols,y=(row+.5)/rows
+regions.push({x,y,logicalIndex:4*(first+Math.floor(col/2))+2*(row%2)+col%2,samplePoints:[[x,y]]})}}
+function inverse(x,y,t=1){
+
+let gain=Math.min(1,power*t),stretch=Math.max(0,(power*t-1)/2)
+for(let j=amp.length-1;j>=0;j--){
+y=undo(y,gain*wave(j,x,1))
+x=undo(x,gain*wave(j,y,0))
+}
+if(stretch){
+y=undo(y,.46*stretch*Math.sin(5.1*x+phases[6]))
+x=undo(x,.51*stretch*Math.sin(4.4*y+phases[4]))}
+if(inset){
+let left=edge(y,0,t),right=edge(y,1,t)
+x=left+x*(1-left-right)
+let top=edge(x,2,t),bottom=edge(x,3,t)
+y=top+y*(1-top-bottom)}
+return [x,y]}
+function undo(z,h){
+let b=z
+for(let i=0;i<5;i++)b-=(b+h*Math.sin(Math.PI*b)-z)/(1+Math.PI*h*Math.cos(Math.PI*b))
+return b}
+for(let p of regions){
+let point=inverse(p.x,p.y)
+if(extra&&!fresco){
+let row=Math.floor(p.y*rows),cols=band(N,rows,row)[1]
+function clearance([x,y]){
+let [a,b]=F(x,y),[c,d]=F(x+.00001,y),[e,f]=F(x,y+.00001)
+return Math.min((.5/cols-Math.abs(a-p.x))/(Math.abs(c-a)+Math.abs(e-a)+1e-14),(.5/rows-Math.abs(b-p.y))/(Math.abs(d-b)+Math.abs(f-b)+1e-14))*.00001}
+let best=clearance(point)
+if(best<.0026)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
+let q=inverse(p.x+i*.11/cols,p.y+j*.11/rows),score=clearance(q)
+if(score>best){best=score;point=q}}
+}
+p.samplePoints=[point]}
+for(let row=0;row<rows;row+=2){
+let [start,cols]=band(N,rows,row)
+for(let col=0;col<cols;col+=2)regions[start+col].center=inverse((col+1)/cols,(row+1)/rows)
+}
+let adjusted=warp
+if(fresco){
+for(let pass=0;pass<30;pass++){
+regions=facets({symbolCount:N,seed,warp:adjusted,margin})
+if(regions.every(({polygon:q,samplePoints:[[x,y]]})=>q.every(([a,b],k)=>{
+let [c,d]=q[(k+1)%4]
+return ((c-a)*(y-b)-(d-b)*(x-a))>1.8/900*(Math.abs(c-a)+Math.abs(d-b))})))break
+adjusted*=.9
+}}
+let cuts=fresco?disks(seed,margin/100,arcCount,arcSize):[];if(fresco)relocate(regions,cuts)
+let id=crc(new TextEncoder().encode(JSON.stringify([14,cuts,margin,palette,...(finish==='modern'?[6]:finish==="knife"?[5]:[]),hash,seed,codec,geometryMode,warp,grain]))).toString(16)
+return {digits,manifest:{artworkId:id,schemaVersion:1,generatorVersion:'4.0',arcCount:cuts.length,arcSize,cuts,adjusted,margin,finish,blockSize:2,layout:'text-only',codec,geometryMode,seed,warp,grain,palette,symbolCount:N,logicalColumns:2,widthMm:600,heightMm:600,regions,crc:hash},F,rows,inverse}}
+function matter(g,grain,z,h,d,n){
+
+return grain*(n/2147483648*15+7*Math.sin(z*1770)+5*Math.sin(z*3049)+6*h+17*Math.max(0,h)**16+9*Math.sin(z*108+Math.sin(d*28))+6*Math.sin(71*d+83*z))}
+function impasto(out,W,M,base,limit){
+let H=new Float32Array(W*W),s=M.seed|0,rand=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)
+for(let k=0;k<1100;k++){
+let x=rand()*W,y=rand()*W,q=(Math.floor(y)*W+Math.floor(x))*4,
+a=1.5*Math.sin(5*x/W+1.6*y/W)+.65*Math.cos(8*y/W)+.95*(rand()-.5),
+c=Math.cos(a),d=Math.sin(a),l=W*(.022+rand()*.106),w=W*(.004+rand()*.027),bend=(rand()-.5)*.51,
+b=Math.ceil(Math.abs(l*c)+Math.abs(w*d)*1.6),h=Math.ceil(Math.abs(l*d)+Math.abs(w*c)*1.6),
+depth=.35+rand()*.8,rough=rand()*20,tip=rand()*.4
+let ridges=new Float32Array(129)
+for(let n=0;n<129;n++)ridges[n]=rand()**5
+for(let j=Math.max(0,Math.floor(y-h));j<Math.min(W,y+h);j++)
+for(let i=Math.max(0,Math.floor(x-b));i<Math.min(W,x+b);i++){
+let p=j*W+i;if(base[p]===255||base[q/4]===255)continue
+if(Math.abs(out[4*p]-out[q])>54||Math.abs(out[4*p+1]-out[q+1])>54)continue
+let u=((i-x)*c+(j-y)*d)/l
+if(Math.abs(u)>1)continue
+let v=((j-y)*c-(i-x)*d)/w+bend*u*u+.012*Math.sin(10*u+rough)
+if(Math.abs(v)>1.1)continue
+let r=(v+1.2)*51,n=r|0,f=r-n,stripe=ridges[n]*(1-f)+ridges[n+1]*f
+let edge=Math.min(1-Math.abs(v)-.05*u-.018*Math.sin(u*19+rough),1-Math.abs(u)-tip*v*v-.10*stripe)
+if(edge<=0)continue
+let z=depth*(.51+.16*u+.1*v+.24*stripe+.12*Math.sin(v*9+rough)+.66*Math.max(0,1-Math.abs(edge-.052)*18))
+let mix=Math.min(1,edge*33)*.84
+H[p]+=mix*(z-H[p])
+}}
+let colors=rgb(M.palette),strength=M.grain/55,step=Math.max(1,Math.round(W/1050))
+for(let p=0;p<H.length;p++){
+if(base[p]===255)continue
+let slope=(H[p]-H[Math.max(0,p-step)])*.63+(H[p]-H[Math.max(0,p-W*step)])*.86
+let light=Math.min(52,Math.max(-46,strength*(slope*100+Math.max(0,slope-.13)*80+(H[p]-.35)*13)))
+for(let k=0;k<3;k++){let i=4*p+k,c=colors[base[p]][k];out[i]=Math.max(c-limit,Math.min(c+limit,out[i]+light*(light>0?1:.85)))}
+}
+}
+function facets(M,t=1){
+let {symbolCount:N,seed,warp,margin}=M,rows=2*Math.max(1,Math.round(Math.sqrt(N/4/(M.ratio||1)))),out=[],s=seed|0
+let rand=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)
+let strength=t*Math.min(.94,(M.adjusted??warp)/115)*(N>600?.66:1),pad=margin/100
+function mix(a,b,f){return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+function cut(f){
+let k=Math.min(f,1-f),h=(rand()>.5?1:-1)*(.61+.35*rand())*k*strength
+return [f+h,f+h*(.8+.18*rand())]}
+function tilt(f){
+let k=Math.min(f,1-f),h=(rand()>.5?1:-1)*(.46+.49*rand())*k*strength
+return [f+h,f-h*(rand()*.7+.29)]}
+function split(q,v,f){
+let [a,b,c,d]=q,[l,h]=v?cut(f):tilt(f)
+if(v){let A=mix(a,b,l),B=mix(d,c,h);return [[a,A,B,d],[A,b,c,B]]}
+let A=mix(a,d,l),B=mix(b,c,h);return [[a,b,B,A],[A,B,c,d]]}
+function cell(q,i){
+let [a,b,c,d]=q,[l,h]=cut(.5),[u,v]=cut(.5)
+let T=mix(a,b,l),B=mix(d,c,h),L=mix(a,d,u),R=mix(b,c,v)
+let dx=R[0]-L[0],dy=R[1]-L[1],f=((L[0]-T[0])*dy-(L[1]-T[1])*dx)/((B[0]-T[0])*dy-(B[1]-T[1])*dx),O=mix(T,B,f)
+let polys=[[a,T,O,L],[T,b,R,O],[L,O,B,d],[O,R,c,B]]
+polys.forEach((polygon,k)=>{
+let center=mix(mix(polygon[0],polygon[2],.5),mix(polygon[1],polygon[3],.5),.5)
+out.push({logicalIndex:i*4+k,polygon,samplePoints:[center],...(k?{}:{center:O})})})
+}
+function divide(q,i,n,vertical){
+if(n===1){
+if(vertical)cell(q,i)
+else{let [,cols,start]=band(N,rows,i*2);divide(q,start,cols/2,true)}
+return}
+let k=Math.floor(n/2),[A,B]=split(q,vertical,k/n)
+divide(A,i,k,vertical);divide(B,i+k,n-k,vertical)}
+if(N)divide([[pad,pad],[1-pad,pad],[1-pad,1-pad],[pad,1-pad]],0,rows/2,false)
+return out}
+function disks(seed,pad,count,size){
+let a=Math.sin(seed*1.72),b=Math.cos(seed*.86)
+return [[.40+.038*a,.386,.342,1],[.744,.717+.045*b,.238,-1],[.263,.473+.038*b,.128,-1],[.71+.05*a,.236,.074,1],
+[.23,.785,.173,1],[.565,.525,.137,-1],[.85,.31,.104,1],[.42,.155,.091,-1],[.51,.85,.115,1],[.142,.264,.08,-1]]
+.slice(0,count).map(([x,y,r,d])=>{
+let radius=r*size/100,clamp=z=>Math.max(radius+.002,Math.min(1-radius-.002,z))
+return [pad+clamp(x)*(1-2*pad),pad+clamp(y)*(1-2*pad),radius*(1-2*pad),d]})}
+function relocate(regions,cuts){
+function move([x,y]){
+let clearance=1
+for(let [cx,cy,r,d] of cuts){
+let dx=x-cx,dy=y-cy,dist=Math.hypot(dx,dy)
+clearance=Math.min(clearance,Math.abs(dist-r))
+if(dist<r){x=cx-d*dy;y=cy+d*dx}}
+return [[x,y],clearance]}
+for(let p of regions){
+let q=p.polygon,base=p.samplePoints[0],best=-1
+function sample(point){
+let [a,s]=move(point)
+for(let i=0;i<4;i++){let [x,y]=q[i],[u,v]=q[(i+1)%4]
+s=Math.min(s,((u-x)*(point[1]-y)-(v-y)*(point[0]-x))/Math.hypot(u-x,v-y))}
+if(s>best){best=s;p.samplePoints=[a]}}
+sample(base)
+if(best<.005)for(let [x,y] of q)for(let f of [.15,.3,.5])sample([base[0]*(1-f)+x*f,base[1]*(1-f)+y*f])
+if(p.center)p.center=move(p.center)[0]
+p.basePolygon=p.polygon;delete p.polygon
+}}
+function rotatePixels(buffer,W,cuts){
+for(let [x,y,r,d] of cuts){
+let cx=Math.round(x*W),cy=Math.round(y*W),R=r*W
+for(let j=0;j<R;j++)for(let i=0;(i+.5)**2+(j+.5)**2<R*R;i++){
+let a=(cy+j)*W+cx+i,b=(cy+i)*W+cx-j-1,c=(cy-j-1)*W+cx-i-1,e=(cy-i-1)*W+cx+j
+let v=buffer[a]
+if(d>0){buffer[a]=buffer[e];buffer[e]=buffer[c];buffer[c]=buffer[b];buffer[b]=v}
+else{buffer[a]=buffer[b];buffer[b]=buffer[c];buffer[c]=buffer[e];buffer[e]=v}
+}}}
+function mural(job,W,owners){
+let {manifest:M,digits:D}=job,P=rgb(M.palette),H=W/(M.ratio||1),out=new Uint8ClampedArray(W*H*4).fill(255)
+for(let {basePolygon:polygon,logicalIndex} of M.regions){
+let c=P[D[logicalIndex]],ys=polygon.map(p=>p[1]*H),top=Math.ceil(Math.min(...ys)-.5),bottom=Math.ceil(Math.max(...ys)-.5)
+for(let j=top;j<bottom;j++){
+let y=(j+.5)/H,left=1,right=0
+for(let k=0;k<4;k++){
+let a=polygon[k],b=polygon[(k+1)%4]
+if((a[1]>y)===(b[1]>y))continue
+let x=a[0]+(b[0]-a[0])*((y-a[1])/(b[1]-a[1]))
+left=Math.min(left,x);right=Math.max(right,x)}
+for(let i=Math.ceil(left*W-.5);i<Math.ceil(right*W-.5);i++){
+if(owners)owners[j*W+i]=logicalIndex+1;let l=4*(j*W+i),h=Math.imul(l,1597334677);h=Math.imul(h^(h>>>16),2246822519)
+let t=M.grain/100*(h/2147483648*18+3*Math.sin(i*1.35)+3*Math.sin(j*1.53)+4*Math.sin((i*22+j*31)/W))
+out[l]=c[0]+t;out[l+1]=c[1]+t;out[l+2]=c[2]+t
+}}}
+rotatePixels(new Uint32Array(out.buffer),W,M.cuts.map(([x,y,r,d])=>[x,y*H/W,r,d]));if(owners)rotatePixels(owners,W,M.cuts.map(([x,y,r,d])=>[x,y*H/W,r,d]))
+return out}
+function render(job,W){
+if(job.manifest.geometryMode==='fresco')return mural(job,W)
+let {digits,manifest:M,F,rows}=job,{regions:R,symbolCount:N,geometryMode:g}=M,P=rgb(M.palette),out=new Uint8ClampedArray(W*W*4),bands=Array.from({length:rows},(_,i)=>band(N,rows,i))
+let grain=M.grain/100,limit=Math.min(53,gap(P)*.265),base=M.finish==="knife"&&grain?new Uint8Array(W*W):null
+for(let j=0,l=0;j<W;j++)for(let i=0;i<W;i++){
+let x=(i+.5)/W,y=(j+.5)/W,[u,v]=F(x,y),p
+if(u<0||v<0||u>=1||v>=1){if(base)base[l/4]=255;out.fill(255,l,l+4);l+=4;continue}
+let [start,cols]=bands[Math.floor(v*rows)]
+p=R[start+Math.floor(u*cols)]
+if(M.finish==='modern'){
+let X=(u-p.x)*cols,Y=(v-p.y)*rows,k=p.logicalIndex
+let h=Math.imul(k+M.seed,0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0
+let mode=h%9,dx=h&16?X:-X,dy=h&32?Y:-Y
+let keep=mode<2?dx*dx+dy*dy<(mode?.18:.43)**2:mode===2?Math.abs(dx)<.105:mode===3?Math.abs(dy)<.13:mode===4?dx+dy<.14:mode===5?Math.abs(dx)<.31&&Math.abs(dy)<.31:mode===6?true:(dx+.5)**2+(dy+.5)**2<.99
+if(!keep){out.fill(255,l,l+4);l+=4;continue}
+}
+let c=P[digits[p?.logicalIndex]]||[240,238,227],z=(x-p?.x||0)*.35+y+Math.sin(15*x+v*6)*.024
+let noise=Math.imul(i+W*j,1597334677);noise=Math.imul(noise^(noise>>>16),2246822519)
+let angle=(digits[p?.logicalIndex]||0)*2.12,dx=x*Math.cos(angle)+y*Math.sin(angle),dy=y*Math.cos(angle)-x*Math.sin(angle)
+let stroke=dy+.035*Math.sin(13*dx+angle)+.001*Math.sin(55*dx+angle),ridge=Math.sin(stroke*370+angle)
+let t=matter(g,grain,stroke,ridge,dx,noise)||grain*(noise/2147483648*13+7*Math.sin(z*2431)+4*Math.sin(z*811)+6*Math.sin(100*u+40*v)+14*Math.max(0,Math.sin(z*400))**20)
+if(base){base[l/4]=digits[p?.logicalIndex]||0;t*=.48}
+t=Math.max(-limit,Math.min(limit,t))
+for(let h of c)out[l++]=h+t;out[l++]=255}
+if(M.finish==='knife'&&grain)impasto(out,W,M,base,limit)
+return out}
+function splitText(text,format,limit){
+check(Number.isInteger(limit)&&limit>=1&&limit<=400,'Choisis une limite de 1 à 400 caractères.')
+const a=Array.from(new Intl.Segmenter('fr',{granularity:'grapheme'}).segment(text),v=>v.segment),n=a.length
+if(!n)return ['']
+check(n<=3*limit,'Le texte dépasse la capacité de trois panneaux. Augmente la limite ou raccourcis le texte.')
+let bytes=[0],enc=new TextEncoder()
+for(let c of a)bytes.push(bytes.at(-1)+enc.encode(c).length)
+for(let k=format||1;k<=(format||3);k++){
+if(n>k*limit||n<k||bytes[n]>400*k)continue
+let dp=new Map([[0,{cost:0,parts:[]}]])
+for(let step=1;step<=k;step++){
+let next=new Map()
+for(let [i,path] of dp){
+let lo=Math.max(i+1,n-(k-step)*limit),hi=Math.min(i+limit,n-(k-step))
+for(let j=lo;j<=hi&&bytes[j]-bytes[i]<=400;j++){
+let cut=j===n||/\s/u.test(a[j-1])?0:/\s/u.test(a[j])?1:Math.max(20,(n/k*.38)**2)
+let cost=path.cost+(j-i-n/k)**2+cut
+if(!next.has(j)||next.get(j).cost>cost)next.set(j,{cost,parts:[...path.parts,[i,j]]})
+}}
+dp=next}
+if(dp.has(n))return dp.get(n).parts.map(([i,j])=>a.slice(i,j).join(''))
+}
+throw Error('Ce format ne suffit pas. Essaie Auto ou ajuste la limite. Chaque panneau accepte 400 octets UTF-8 et au moins un caractère.')}
+function panorama(jobs){
+let k=jobs.length,m=jobs[0].manifest,ds=jobs.flatMap(j=>j.digits),N=ds.length,p=m.margin/100
+let cuts=Array.from({length:m.arcCount},(_,i)=>{
+let seam=i%(k-1)+1,level=Math.floor(i/(k-1)),r=Math.min(.46,[.36,.196,.12,.08,.063,.051][level%6]*m.arcSize/100)*(1-2*p)
+let x=seam+Math.sin(m.seed+i*3.6)*r*.44,y=Math.max(p+r,Math.min(1-p-r,.5+.25*Math.sin(i*2.7+1+m.seed)))
+return [x/k,y,r/k,i%2?1:-1]})
+let q,adjusted=m.warp
+for(let attempt=0;attempt<32;attempt++){
+q=facets({symbolCount:N,seed:m.seed,warp:adjusted,margin:0,ratio:k})
+for(let z of q){
+let map=([x,y])=>[p/k+x*(1-2*p/k),p+y*(1-2*p)]
+z.basePolygon=z.polygon.map(map);delete z.polygon
+if(z.center)z.center=map(z.center)
+}
+if(q.every(z=>{let [x,y]=z.samplePoints[0];x=p/k+x*(1-2*p/k);y=p+y*(1-2*p)
+return z.basePolygon.every(([a,b],i,v)=>{let [c,d]=v[(i+1)%4];return ((c-a)*(y-b)-(d-b)*(x-a))>2.7/900*(Math.abs(c-a)+Math.abs(d-b)/k)})}))break
+adjusted*=.9
+}
+let base=seriesManifest(jobs),manifest={...base,artworkId:'pan-'+base.artworkId,ratio:k,continuous:true,grain:m.grain,cuts,regions:q}
+let obj={manifest,digits:ds},W=900*k,ids=new Uint16Array(W*900)
+let image=mural(obj,W,ids)
+let score=new Uint16Array(ids.length),best=new Uint16Array(N),xy=[]
+for(let j=W+1;j<ids.length-W;j++)if(ids[j]&&j%W!==0&&j%W!==W-1)score[j]=1+Math.min(ids[j]===ids[j-1]?score[j-1]:0,ids[j]===ids[j-W]?score[j-W]:0)
+for(let j=ids.length-W-2;j>W;j--){
+let i=ids[j]-1;if(i<0)continue
+let d=score[j]=Math.min(score[j],1+(ids[j]===ids[j+1]?score[j+1]:0),1+(ids[j]===ids[j+W]?score[j+W]:0))
+if(d>best[i]){best[i]=d;xy[i]=[(j%W+.5)/W,(Math.floor(j/W)+.5)/900]}}
+let offset=0
+manifest.panels=base.panels.map((b,a)=>{
+let regions=b.regions.map(({logicalIndex:i})=>{
+let [x,y]=xy[offset+i];return {logicalIndex:i,samplePoints:[[x*k-a,y]]}})
+offset+=b.symbolCount
+return {schemaVersion:1,layout:b.layout,codec:b.codec,blockSize:2,palette:b.palette,crc:b.crc,symbolCount:b.symbolCount,regions}})
+obj.image=image;return obj}
+function seriesManifest(parts){
+let panels=parts.map(p=>p.manifest)
+if(parts.length===1)return panels[0]
+return {schemaVersion:1,layout:'series',artworkId:crc(new TextEncoder().encode(panels.map(m=>m.artworkId).join('/'))).toString(16),panels,palette:panels[0].palette,symbolCount:panels.reduce((s,p)=>s+p.symbolCount,0)}
+}
+function translated(p,i,k){
+return {...p,regions:p.regions.map(r=>({...r,samplePoints:r.samplePoints.map(([x,y])=>[(i+x)/k,y]),center:r.center?[(i+r.center[0])/k,r.center[1]]:undefined}))}}
+
+function recover(M,data,w,h=w){
+if(M.layout==='series'){
+let k=M.panels.length;check(k===2||k===3);if(M.continuous)check(w===h*k,'Importe la fresque complète pour lire le texte.')
+let readings=M.panels.map((p,i)=>{check(p.layout==='text-only');return recover(translated(p,i,k),data,w,h)})
+return {t:readings.map(r=>r.t).join(''),D:readings.flatMap(r=>r.D),readings}
+}
+let P=rgb(M.palette),D=[],simple=M.codec==='latin',k=simple&&!M.blockSize?3:4,A=[]
+check(M.schemaVersion===1&&M.regions.length===M.symbolCount&&(simple||M.codec==='utf8')&&M.symbolCount<=1632&&M.symbolCount%k===0)
+for(let p of M.regions){
+let [x,y]=p.samplePoints[0],votes=[0,0,0,0,0]
+for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+let l=4*((Math.floor(y*h)+j)*w+Math.floor(x*w)+i),d=P.map(c=>c.reduce((s,v,b)=>s+(data[l+b]-v)**2,0)),idx=d.indexOf(Math.min(...d))
+if(d[idx]<10000)votes[idx]++}
+check(Math.max(...votes)>=5);D[p.logicalIndex]=votes.indexOf(Math.max(...votes))}
+for(let i=0;i<M.symbolCount;i+=k){let n=0;for(let j=0;j<(simple?3:4);j++)n=n*5+D[i+j];if(simple&&k===4)check((D[i]+D[i+1]+D[i+2])%5===D[i+3])
+let val=simple?(8*(n-13)+1250)%125:((n-93)*73+625*100)%625
+check(val<(simple?27:256));A.push(val)}
+if(M.layout==='text-crc-header')A.unshift(...A.splice(-4))
+let t
+if(simple){t=A.map(i=>alphabet[i]).join('');check(crc(new TextEncoder().encode(t))===M.crc)}
+else if(M.layout==='text-only'){check(crc(A)===M.crc);t=new TextDecoder('utf8',{ignoreBOM:true,fatal:true}).decode(new Uint8Array(A))}
+else{let b=A.slice(4,-4);check(A[0]===1&&A[1]===1&&256*A[2]+A[3]===b.length&&crc(b)===A.slice(-4).reduce((a,b)=>a*256+b,0));t=new TextDecoder('utf8',{ignoreBOM:true,fatal:true}).decode(new Uint8Array(b))}
+return {t,D}}
+// interface
+const $=id=>document.getElementById(id),canvas=$('art'),ctx=canvas.getContext('2d')
+let jobs=[],texts=[],selection=[],sheet,frame=0,sim,job,letters=false,source,groups=[]
+function groupColors(m,{t,D}){
+let compact=m.codec==='latin',offset=compact||m.layout==='text-only'||m.layout==='text-crc-header'?0:16
+return Array.from(t,c=>{
+let start=offset
+offset+=compact?(m.blockSize?4:3):4*new TextEncoder().encode(c).length
+return {c,start,end:offset,colors:D.slice(start,offset)}
+})
+}
+let wallMode=true
+function wallLayout(n,gap){
+let unit=2400/(n*60+(n-1)*25+34),width=n*60+(n-1)*gap
+return {width,size:60*unit,positions:Array.from({length:n},(_,i)=>1200+unit*(i*(60+gap)-width/2))}
+}
+function hang(){
+let n=source.m.panels.length,gap=+$('spacing').value,{width,size,positions}=wallLayout(n,gap)
+$('gapValue').textContent=gap+' cm'
+$('totalWidth').textContent=n+' toiles de 60 × 60 cm · largeur totale '+width+' cm'
+let wall=$('room'),g=wall.getContext('2d'),H=wall.height=n===3?1260:1550
+wall.width=2400
+let bg=g.createLinearGradient(0,0,2400,H)
+bg.addColorStop(0,'#faf9f5');bg.addColorStop(.57,'#ebe9e3');bg.addColorStop(1,'#c7c3ba')
+g.fillStyle=bg;g.fillRect(0,0,2400,H)
+let bottom=H*.93
+g.fillStyle='#f6f4ee';g.fillRect(0,bottom-39,2400,39)
+g.fillStyle='#9e988e';g.fillRect(0,bottom,2400,4)
+let floor=g.createLinearGradient(0,bottom,0,H)
+floor.addColorStop(0,'#b49a7d');floor.addColorStop(1,'#decaaf')
+g.fillStyle=floor;g.fillRect(0,bottom+4,2400,H)
+g.strokeStyle='#60492738'
+for(let x=-100;x<2600;x+=218){g.beginPath();g.moveTo(x,bottom+4);g.lineTo(x+(x-1200)*.24,H);g.stroke()}
+let y=(bottom-39-size)/2,step=canvas.width/n
+for(let x of positions){
+g.save();g.shadowColor='#261a0c55';g.shadowBlur=32;g.shadowOffsetX=14;g.shadowOffsetY=22;g.fillStyle='#796957';g.fillRect(x,y,size,size+6);g.restore()
+g.fillStyle='#554f49';g.fillRect(x,y+size,size,5)
+}
+positions.forEach((x,i)=>g.drawImage(canvas,i*step,0,step,canvas.height,x,y,size,size))
+}
+function showWall(on){
+let available=!!source?.m.panels&&$('scanner').hidden
+let visible=on&&available
+$('wallTab').hidden=!available
+$('wallTab').classList.toggle('active',visible)
+$('room').hidden=$('distance').hidden=canvas.hidden=false
+canvas.hidden=visible
+$('room').hidden=$('distance').hidden=!visible
+if(visible){
+$('meta').hidden=true
+$('original').classList.remove('active')
+hang()
+}}
+$('spacing').oninput=hang
+$('wallTab').onclick=()=>{wallMode=true;view(false)}
+$('roomSave').onclick=()=>$('room').toBlob(b=>download(b,'Mur-'+sheet.artworkId+'-'+$('spacing').value+'cm.png'))
+function view(on){
+stopMotion()
+$('motion').hidden=true
+$('animate').hidden=$('studio').hidden
+$('animate').disabled=!source||!!source.m.panels
+$('animate').hidden=$('studio').hidden||!!source?.m.panels
+$('animate').classList.remove('active')
+letters=on
+let active=on&&!!source
+$('meta').hidden=active
+$('verify').disabled=!source
+$('verify').classList.toggle('active',active)
+$('original').classList.toggle('active',!active)
+if(source){
+ctx.putImageData(source.image,0,0)
+if(active)drawLetters()
+$('caption').textContent='N° '+source.m.artworkId+' · '+source.m.symbolCount+' régions'
+$('status').textContent='✓ Lecture vérifiée'
+}
+showWall(wallMode&&!on)
+}
+function stopMotion(){cancelAnimationFrame(frame);frame=0;$('play').textContent='▶ Lire'}
+function drawMesh(){
+let progress=+$('progress').value/1000,t=progress,W=canvas.width,R=sim.rows,N=sim.digits.length
+let wire=$('wire').checked,nodes=$('nodes').checked,solo=$('yellow').checked
+let left=0,total=0,area=0
+ctx.fillStyle=sim.manifest.margin?'#fff':'#eeeadd';ctx.fillRect(0,0,W,W)
+let panels=sim.manifest.geometryMode==='fresco'?facets(sim.manifest,t):null
+let lines=new Path2D(),points=new Path2D()
+let steps=panels?1:Math.max(4,Math.ceil((sim.manifest.warp>100?360:180)/R))
+for(let row=0;row<R;row++){
+let [start,cols]=band(N,R,row)
+for(let col=0;col<cols;col++){
+let i=panels?start+col%2+2*(row%2)+4*Math.floor(col/2)-(row%2)*cols:start+col,d=sim.digits[sim.manifest.regions[i].logicalIndex],isYellow=d===3
+let path=new Path2D(),prev,first,sum=0
+for(let side=0;side<4;side++)for(let k=0;k<steps;k++){
+let u=k/steps,x=(col+[u,1,1-u,0][side])/cols,y=(row+[0,u,1,1-u][side])/R
+let [X,Y]=panels?panels[i].polygon[side]:sim.inverse(x,y,t)
+if(!prev){path.moveTo(X*W,Y*W);first=[X,Y]}else{path.lineTo(X*W,Y*W);sum+=prev[0]*Y-prev[1]*X}
+prev=[X,Y]
+if(nodes&&!k){let radius=Math.max(2,Math.min(5,65/R));points.moveTo(X*W+radius,Y*W);points.arc(X*W,Y*W,radius,0,Math.PI*2)}
+}
+path.closePath()
+if(isYellow){
+total++;let p=sim.manifest.regions[i]
+if((panels?panels[i].samplePoints[0]:sim.inverse(p.x,p.y,t))[0]<.5)left++
+area+=Math.abs(sum+prev[0]*first[1]-prev[1]*first[0])/2
+}
+ctx.fillStyle=solo&&!isYellow?'#dedbd2':palette[d]
+ctx.fill(path);ctx.lineWidth=1.6;ctx.strokeStyle=ctx.fillStyle;ctx.stroke(path)
+if(wire)lines.addPath(path)
+}}
+if(progress===0&&!solo&&source.grid&&sim.manifest.geometryMode!=='fresco')ctx.putImageData(source.grid,0,0)
+if(progress===1&&!solo&&!panels)ctx.putImageData(source.image,0,0)
+$('status').textContent=solo?'Filtre jaune':progress===1?'Œuvre originale':progress===0?'Grille 2 × 2':'Aperçu sans texture'
+if(wire){ctx.lineWidth=R>24?1.5:2.5;ctx.strokeStyle='#191d22cb';ctx.stroke(lines)}
+if(nodes){ctx.fillStyle='#fff';ctx.strokeStyle='#222';ctx.lineWidth=1.4;ctx.fill(points);ctx.stroke(points)}
+if(panels){
+let tmp=source.temp||(source.temp=document.createElement('canvas'))
+if(tmp.width!==W||tmp.height!==W)tmp.width=tmp.height=W
+let g=tmp.getContext('2d')
+for(let [x,y,r,d] of sim.manifest.cuts){
+g.drawImage(canvas,0,0)
+ctx.save();ctx.translate(Math.round(x*W),Math.round(y*W))
+ctx.beginPath();ctx.arc(0,0,r*W,0,2*Math.PI);ctx.clip();ctx.rotate(d*t*Math.PI/2)
+ctx.drawImage(tmp,-Math.round(x*W),-Math.round(y*W));ctx.restore()}
+if(progress===1&&!solo&&!wire&&!nodes)ctx.putImageData(source.image,0,0)
+}
+if(solo){ctx.save();ctx.setLineDash([9,8]);ctx.strokeStyle='#252525';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,W);ctx.stroke();ctx.restore()}
+$('percent').textContent=Math.round(t*100)+' %'
+$('stats').textContent=panels?total+' cases · '+(area*100).toFixed(1)+' % de la surface':palette[3]+' · '+total+' cases dont '+left+' centres à gauche et '+(total-left)+' à droite · '+(area*100).toFixed(1)+' % de la surface'
+}
+function runMotion(){
+stopMotion()
+if(+$('progress').value>=1000)$('progress').value=0
+let start=performance.now()-8*Number($('progress').value)
+function step(now){
+$('progress').value=Math.min(1000,(now-start)/8)
+drawMesh()
+if(+$('progress').value<1000)frame=requestAnimationFrame(step)
+else stopMotion()
+}
+$('play').textContent='Ⅱ Pause';frame=requestAnimationFrame(step)
+}
+$('animate').onclick=()=>{
+view(false)
+let m=job.manifest
+sim=job
+if(!source.grid&&m.geometryMode!=='grid'&&m.geometryMode!=='fresco'){
+let grid=build(texts[jobs.indexOf(job)],m.codec,'grid',m.seed,m.warp,m.grain,m.finish,m.margin)
+source.grid=new ImageData(render(grid,canvas.width),canvas.width,canvas.height)
+}
+$('motion').hidden=false
+$('animate').classList.add('active');$('original').classList.remove('active')
+$('explain').textContent=(m.geometryMode==='mosaic'?'La peinture part de la grille 2 × 2. ':m.geometryMode==='grid'?'Grille fixe. Choisis Maillage fluide pour la déformer. ':'')+'Les cases gardent leurs voisines. '+(m.warp===0?'Déformation réglée à zéro.':'')
+if(m.cuts.length)$('explain').textContent='Les disques déplacent les couleurs sans recouvrir les autres zones.'
+$('caption').textContent=$('mode').selectedOptions[0].textContent+' · '+m.artworkId
+$('status').textContent='Aperçu sans texture'
+let fixed=m.geometryMode==='grid'||(!m.warp&&!m.cuts.length)
+for(let id of ['play','progress','rewind'])$(id).disabled=fixed
+$('progress').value=fixed?1000:0;drawMesh();if(!fixed)runMotion()
+}
+$('progress').oninput=()=>{stopMotion();drawMesh()}
+$('rewind').onclick=()=>{stopMotion();$('progress').value=0;drawMesh()}
+$('play').onclick=()=>frame?stopMotion():runMotion()
+for(let id of ['wire','nodes','yellow'])$(id).onchange=drawMesh
+function resetView(){source=null;view(letters)}
+function inspectColors(m,r){
+source={m,image:ctx.getImageData(0,0,canvas.width,canvas.height)}
+canvas.classList.toggle('wide',!!m.panels)
+groups=m.panels?r.readings.map((reading,i)=>groupColors(m.panels[i],reading)):groupColors(m,r)
+view(letters)
+}
+function drawLetters(){
+let list=source.m.panels||[source.m]
+list.forEach((m,i)=>{
+ctx.save();ctx.translate(i*canvas.width/list.length,0)
+drawPanelLetters(m,list.length===1?groups:groups[i],canvas.width/list.length,canvas.height)
+ctx.restore()})}
+function drawPanelLetters(m,groups,w,h){
+let byIndex=[]
+for(let p of m.regions)byIndex[p.logicalIndex]=p
+let anchors=groups.map(({c,start})=>{
+let p=byIndex[start],center=p.center
+if(!center&&m.blockSize&&!source.m.continuous){
+let a=byIndex.slice(start,start+4)
+center=[0,1].map(k=>a.reduce((s,v)=>s+v.samplePoints[0][k],0)/4)
+}
+let [x,y]=center||p.samplePoints[0]
+return {c,x:x*w,y:y*h}
+})
+ctx.save()
+ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'
+ctx.fillStyle='#fff';ctx.strokeStyle='rgba(25,20,16,.68)'
+for(let a of anchors){
+if(!a.c.trim())continue
+let size=Math.min(w,h)*.47/Math.sqrt(Math.max(1,m.symbolCount/4))
+for(let b of anchors)if(a!==b)size=Math.min(size,.74*Math.hypot(a.x-b.x,a.y-b.y))
+ctx.font='bold '+size+'px Arial'
+ctx.lineWidth=size*.065
+ctx.shadowColor='#0009';ctx.shadowBlur=size*.09;ctx.shadowOffsetY=size*.04
+ctx.strokeText(a.c,a.x,a.y)
+ctx.shadowColor='transparent';ctx.fillText(a.c,a.x,a.y)
+}
+ctx.restore()
+}
+$('original').onclick=()=>{wallMode=false;view(false)}
+$('verify').onclick=()=>{wallMode=false;view(true)}
+function paint(c,n){c.width=c.height=n;let d=render(job,n);c.getContext('2d').putImageData(new ImageData(d,n,n),0,0);return d}
+function showAlphabet(){
+let compact=$('codec').value==='latin'
+$('hint').textContent=compact?'3 couleurs et une case de contrôle en bas à droite.':'Mode UTF-8 · 4 couleurs par octet. Un caractère accentué peut occuper plusieurs octets.'
+let chip=n=>'<span style="display:inline-block;vertical-align:middle;width:13px;height:13px;border:1px solid #0002;background:'+palette[n]+'"></span>'
+$('colors').innerHTML=palette.map((name,n)=>'<span>'+chip(n)+' '+n+' · '+name+'</span>').join('')
+$('guide').textContent=compact?'A–Z et espace · lire chaque bloc ligne par ligne':'Caractères du texte, puis alphabet complet. En grille et en maillage, le texte commence en haut à gauche.'
+$('letters').style.gridTemplateColumns=compact?'repeat(3,1fr)':'repeat(2,1fr)'
+$('letters').replaceChildren()
+for(let c of new Set(compact?alphabet:$('msg').value+alphabet.toLowerCase()+alphabet)){
+let d=compact?build(c,'latin','grid').digits:build(c,'utf8','grid').digits
+let item=document.createElement('span'),label=document.createElement('strong')
+item.style.gridColumn=d.length>4?'1 / -1':'auto'
+label.style='display:inline-block;width:22px;font:16px system-ui;vertical-align:middle'
+label.textContent=c===' '?'␣':c==='\n'?'↵':c
+item.title=d.join(' ')
+item.append(label)
+for(let j=0;j<d.length;j+=4)item.insertAdjacentHTML('beforeend','<span style="display:inline-grid;vertical-align:middle;grid-template-columns:repeat(2,13px);margin-right:3px">'+d.slice(j,j+4).map(chip).join('')+'</span>')
+$('letters').append(item)
+}
+}
+function syncColors(){
+for(let btn of $('palettes').children)btn.setAttribute('aria-pressed',sets[btn.dataset.name].join()===palette.join()?'true':'false')
+Array.from($('mix').children).forEach((input,i)=>input.value=palette[i])
+$('focusColor').style.background=palette[3]
+$('warning').textContent=gap(rgb(palette))<38?'Deux teintes sont trop proches. Écarte-les pour permettre la lecture.':''
+}
+palette=sets.Riviera.slice()
+for(let [name,colors] of Object.entries(sets)){
+let btn=document.createElement('button');btn.dataset.name=name
+btn.innerHTML='<span>'+colors.map(c=>'<b style="background:'+c+'"></b>').join('')+'</span>'+name
+btn.onclick=()=>{clearTimeout(timer);palette=colors.slice();syncColors();update()}
+$('palettes').append(btn)}
+palette.forEach((c,i)=>{
+let input=document.createElement('input');input.type='color';input.setAttribute('aria-label','Teinte '+(i+1))
+input.oninput=()=>{palette=palette.slice();palette[i]=input.value.toUpperCase();syncColors()}
+$('mix').append(input)})
+syncColors()
+$('codec').onchange=showAlphabet
+showAlphabet()
+function arcLabels(){
+let n=+$('arcCount').value
+$('howMany').textContent=n
+$('howLarge').textContent=n?$('arcSize').value+' %':'—'
+$('arcSize').disabled=!n
+$('flat').classList.toggle('active',!n)
+$('rounds').classList.toggle('active',!!n)
+}
+$('arcCount').oninput=$('arcSize').oninput=arcLabels
+$('flat').onclick=()=>{clearTimeout(timer);$('arcCount').value=0;update()}
+$('rounds').onclick=()=>{clearTimeout(timer);$('arcCount').value=4;$('arcSize').value=100;update()}
+function displayPower(){
+$('intensity').textContent=($('mode').value==='grid'?0:$('warp').value)+' %'
+}
+$('warp').oninput=()=>{if($('mode').value==='grid')$('mode').value='mosaic';displayPower()}
+for(let b of $('levels').children)b.onclick=()=>{clearTimeout(timer);$('warp').value=b.dataset.v;$('warp').oninput();update()}
+$('margin').oninput=()=>{$('space').textContent=$('margin').value+' %'}
+let panoramic=null
+Array.from($('formats').children).forEach((b,i)=>b.onclick=()=>{clearTimeout(timer);$('format').value=i;update()})
+function update(){
+panoramic=null
+Array.from($('formats').children).forEach((b,i)=>b.classList.toggle('active',i===+$('format').value))
+$('join').hidden=$('mode').value!=='fresco'
+
+let fresco=$('mode').value==='fresco'
+$('arcPanel').hidden=!fresco;arcLabels()
+$('finish').hidden=fresco
+$('finish').previousElementSibling.hidden=fresco
+
+$('margin').oninput()
+$('warp').disabled=$('mode').value==='grid'
+displayPower()
+resetView()
+showAlphabet()
+$('save').disabled=$('key').disabled=true
+$('parts').hidden=true
+$('count').textContent=''
+try{check(gap(rgb(palette))>=38,"Couleurs trop proches")
+texts=splitText($('msg').value,+$('format').value,+$('limit').value)
+jobs=texts.map((text,i)=>build(text,$('codec').value,$('mode').value,(+$('seed').value+i),+$('warp').value,+$('grain').value,$('finish').value,+$('margin').value,+$('arcCount').value,+$('arcSize').value))
+let k=jobs.length,seg=new Intl.Segmenter('fr',{granularity:'grapheme'})
+if(k>1&&fresco&&$('linked').checked)panoramic=panorama(jobs)
+let counts=texts.map(t=>Array.from(seg.segment(t)).length)
+$('count').textContent=['','Tableau','Diptyque','Triptyque'][k]+' · '+counts.join(' + ')+' car.'
+$('part').replaceChildren(new Option('Ensemble','-1'),...texts.map((_,i)=>new Option('Panneau '+(i+1)+' · '+counts[i]+' car.',i)))
+$('parts').hidden=k===1
+present()
+}catch(e){failPreview(e)}}
+function failPreview(e){
+$('qrbox').hidden=true
+resetView();$('save').disabled=$('key').disabled=true
+$('status').textContent=e.message;$('caption').textContent='';ctx.clearRect(0,0,canvas.width,canvas.height)}
+function compose(c,n,list){
+c.width=n*list.length;c.height=n
+let context=c.getContext('2d')
+if(panoramic){
+let w=n*jobs.length,data=n===900?panoramic.image:mural(panoramic,w)
+context.putImageData(new ImageData(data,w,n),list.length===1?-n*jobs.indexOf(list[0]):0,0)
+return}
+list.forEach((j,i)=>context.putImageData(new ImageData(render(j,n),n,n),i*n,0))}
+function makeQR(){
+let link=new URL('lire/',document.baseURI).href+'#c='+ticket(panoramic?jobs:selection,!!panoramic)
+let qr=qrcode(0,'M');qr.addData(link);qr.make()
+let src=qr.createDataURL(8,32)
+$('codeImg').src=src;$('qrSave').href=src;$('qrSave').download=sheet.artworkId+'-QR.gif';$('qrOpen').href=link
+$('qrbox').hidden=false
+$('qrbox').querySelector('p').textContent=panoramic?'Scanne ce code puis photographie tous les panneaux ensemble.':'Scanne ce code puis photographie ton œuvre.'
+}
+function present(){
+resetView()
+let i=+$('part').value
+selection=i<0?jobs:[jobs[i]]
+job=selection[0];sheet=panoramic?panoramic.manifest:seriesManifest(selection)
+makeQR()
+let n=selection.some(j=>j.manifest.symbolCount>700)?1500:900
+compose(canvas,n,selection)
+let measured=panoramic?recover(sheet,panoramic.image,900*jobs.length,900):recover(sheet,ctx.getImageData(0,0,canvas.width,n).data,canvas.width,n)
+$('key').textContent=panoramic?'Manifeste de l’ensemble':'Enregistrer le manifeste JSON'
+if(panoramic&&i>=0){
+$('caption').textContent='Panneau '+(i+1)+' · impression'
+$('status').textContent='Lecture sur l’ensemble'
+$('meta').hidden=false;canvas.classList.remove('wide')
+$('save').textContent='Exporter ce panneau · 3600 px'
+$('save').disabled=$('key').disabled=false
+return}
+check(measured.t===(i<0?texts.join(''):texts[i]))
+inspectColors(sheet,measured)
+$('save').textContent='Exporter le PNG · '+(selection.length*3600)+' × 3600'
+$('save').disabled=$('key').disabled=false
+}
+$('part').onchange=()=>{try{present()}catch(e){failPreview(e)}}
+let timer
+$('studio').oninput=()=>{$('qrbox').hidden=true;clearTimeout(timer);$('save').disabled=$('key').disabled=true;timer=setTimeout(update,110)}
+$('next').onclick=()=>{$('seed').value=+ $('seed').value%999999+1;update()}
+$('clearText').onclick=()=>{$('msg').value='';update()}
+function download(b,name){let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('save').onclick=()=>{let c=document.createElement('canvas'),name=sheet.artworkId+(panoramic&&selection.length===1?'-'+(jobs.indexOf(job)+1):'');compose(c,3600,selection);c.toBlob(b=>download(b,name+'.png'))}
+$('key').onclick=()=>download(new Blob([JSON.stringify(sheet)]),sheet.artworkId+'.json')
+for(let id of ['create','read'])$(id).onclick=()=>{clearTimeout(timer);let r=id==='read';$('studio').hidden=r;$('scanner').hidden=!r;$('read').classList.toggle('active',r);$('create').classList.toggle('active',!r);if(!r)update();else{$('parts').hidden=true;resetView();canvas.classList.remove('wide');canvas.width=canvas.height=900;$('caption').textContent='Importez votre œuvre';$('status').textContent=''}}
+$('scanner').onchange=()=>{resetView();$('result').textContent=$('dots').textContent=$('status').textContent=''}
+$('decode').onclick=async()=>{try{
+check($('photo').files.length&&$('json').files.length,'Sélectionnez les deux fichiers.')
+let m=JSON.parse(await $('json').files[0].text()),im=await createImageBitmap($('photo').files[0])
+canvas.width=im.width;canvas.height=im.height;ctx.drawImage(im,0,0)
+let resultRead=recover(m,ctx.getImageData(0,0,im.width,im.height).data,im.width,im.height)
+let {t,D}=resultRead
+$('result').textContent=t||'Texte vide';$('caption').textContent='N° '+m.artworkId;$('status').textContent='✓ CRC vérifié'
+inspectColors(m,resultRead)
+$('dots').replaceChildren(...D.map(i=>{let b=document.createElement('b');b.style.backgroundColor=m.palette[i];return b}))
+}catch(e){$('result').textContent=e.message}}
+function ticket(list,continuous){
+let m=list[0].manifest
+return btoa(JSON.stringify([1,continuous?1:0,m.palette,m.geometryMode,m.warp,m.margin,m.arcCount,m.arcSize,m.codec,list.map(({manifest:p})=>[p.symbolCount/4,p.seed,p.crc])])).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+function restore(key){
+check(key.length<1500)
+let [v,cont,colors,mode,warp,margin,num,size,codec,parts]=JSON.parse(atob(key.replaceAll('-','+').replaceAll('_','/')))
+check(v===1&&colors.length===5&&colors.every(x=>/^#[a-f0-9]{6}$/i.test(x))&&parts.length>=1&&parts.length<=3&&['grid','mesh','mosaic','fresco'].includes(mode)&&['utf8','latin'].includes(codec))
+check([warp,margin,num,size].every(Number.isFinite)&&warp>=0&&warp<=150&&margin>=0&&margin<=24&&num>=0&&num<=10&&size>=25&&size<=140)
+let saved=palette;palette=colors
+try{
+let list=parts.map(([n,seed,hash])=>{
+check(Number.isInteger(n)&&n>=0&&n<=400&&Number.isFinite(seed)&&Number.isInteger(hash))
+let j=build('A'.repeat(n),codec,mode,seed,warp,0,'classic',margin,num,size)
+j.manifest.crc=hash;return j})
+return cont?panorama(list).manifest:seriesManifest(list)
+}finally{palette=saved}}
+function reveal(pic,readings,manifest){
+let wrap=$('reveal'),screen=$('film'),ctx=screen.getContext('2d'),msg=readings.map(x=>x.t).join('')
+let cells=[],blocks=[],time=0,raf=0,start
+let W=screen.width=1080,H=screen.height=1280,scale=Math.min(W/pic.width,H/pic.height),w=pic.width*scale,h=pic.height*scale
+for(let {part,t,D,regions} of readings){
+let pts=[]
+for(let p of regions)pts[p.logicalIndex]=p.samplePoints[0]
+for(let {c,start,end} of groupColors(part,{t,D})){
+let block={c,marks:[]}
+for(let i=start;i<end;i++){let [x,y]=pts[i],dot={x:(W-w)/2+x*w,y:(H-h)/2+y*h,col:part.palette[D[i]]};block.marks.push(dot);cells.push(dot)}
+blocks.push(block)}}
+function ease(t){let x=Math.max(0,Math.min(1,t));return x*x*(3-2*x)}
+const duration=16500,slider=$('timeline'),pause=$('pauseFilm'),scratch=document.createElement('canvas'),sg=scratch.getContext('2d')
+let running=false,ratio=readings.length,artH=W/ratio,top=(H-artH)/2
+scratch.width=W;scratch.height=H
+let parts=manifest.continuous?[manifest]:readings.map(r=>r.part),paths=[],cuts=[],offset=0
+for(let [n,m] of parts.entries()){
+let mult=1/parts.length,wrapPoint=([x,y])=>[(n+x)*mult*W,top+y*artH]
+for(let [x,y,r,d] of m.cuts||[])cuts.push([(n+x)*mult*W,top+y*artH,r*W*mult,d])
+let grid=m.regions?.every(p=>p.basePolygon)&&m.regions.length?facets({symbolCount:m.symbolCount,ratio:m.ratio||1,seed:1,warp:0,margin:0}):null
+let mesh=!grid&&m.blockSize&&['mesh','mosaic','grid'].includes(m.geometryMode)?build('A'.repeat(m.symbolCount/4),m.codec,m.geometryMode,m.seed,m.warp,0,'classic',m.margin):null
+for(let p of m.regions||[]){
+let idx=offset+p.logicalIndex,d=cells[idx]
+if(!d)continue
+let corners=[[-1,-1],[1,-1],[1,1],[-1,1]]
+if(p.basePolygon&&grid){
+let start=grid[p.logicalIndex].polygon.map(wrapPoint),end=p.basePolygon.map(wrapPoint)
+paths.push({d,start,end,corners})
+}else if(mesh){
+let R=mesh.rows,row=Math.floor(p.y*R),cols=band(m.symbolCount,R,row)[1],start=[],end=[],points=[]
+for(let j=0;j<4;j++)for(let k=0;k<6;k++){
+let u=k/6,x=[-1,2*u-1,1,1-2*u][j],y=[1-2*u,-1,2*u-1,1][j]
+points.push([x,y]);let a=p.x+x/(2*cols),b=p.y+y/(2*R)
+start.push(wrapPoint([a,b]));end.push(wrapPoint(mesh.inverse(a,b)))}
+paths.push({d,start,end,corners:points})
+}}
+offset+=m.symbolCount}
+let full=paths.length===cells.length&&cells.length>0
+// Keep the decoder's original panel geometry through the lettering phase.
+if(full){
+for(let {d,start} of paths)d.grid=start
+for(let b of blocks){
+let points=b.marks.slice(0,4).flatMap(d=>d.grid)
+let xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
+let left=Math.min(...xs),right=Math.max(...xs),above=Math.min(...ys),below=Math.max(...ys)
+b.x=(left+right)/2;b.y=(above+below)/2;b.side=Math.min(right-left,below-above)
+}
+}else{
+// Older manifests only store the sampling positions.
+let cols=Math.max(1,Math.round(Math.sqrt(blocks.length*ratio))),rows=Math.max(1,Math.ceil(blocks.length/cols))
+let side=Math.min(W/cols,artH/rows)
+blocks.forEach((b,i)=>{
+b.x=W/2+((i%cols)+.5-cols/2)*side;b.y=H/2+(Math.floor(i/cols)+.5-rows/2)*side;b.side=side
+let n=b.marks.length,C=n===3?3:n<=4?2:4,R=Math.ceil(n/C)
+b.marks.forEach((d,j)=>{d.dx=b.x+((j%C+.5)/C-.5)*side;d.dy=b.y+((Math.floor(j/C)+.5)/R-.5)*side;d.w=side/C;d.h=side/R})})}
+function drawShapes(amount){
+let bend=ease(amount/.72),turn=ease((amount-.72)/.28)
+if(full){
+ctx.lineJoin='round'
+for(let {d,start,end} of paths){
+ctx.beginPath()
+for(let i=0;i<start.length;i++){
+let x=start[i][0]+(end[i][0]-start[i][0])*bend
+let y=start[i][1]+(end[i][1]-start[i][1])*bend
+if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+ctx.closePath();ctx.fillStyle=d.col;ctx.fill();ctx.strokeStyle=d.col;ctx.lineWidth=1.2;ctx.stroke()
+if(amount<.97){ctx.strokeStyle='rgba(255,255,255,'+(.55*(1-amount))+')';ctx.lineWidth=1.6;ctx.stroke()}}
+if(turn>0)for(let [x,y,r,dir] of cuts){
+sg.clearRect(0,0,W,H);sg.drawImage(screen,0,0)
+ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();ctx.rotate(dir*turn*Math.PI/2);ctx.drawImage(scratch,-x,-y);ctx.restore()}
+}else for(let d of cells){
+let a=d.w*(1-.82*amount),b=d.h*(1-.82*amount)
+ctx.fillStyle=d.col;ctx.fillRect(d.dx+(d.x-d.dx)*amount-a/2,d.dy+(d.y-d.dy)*amount-b/2,a,b)}
+}
+function paintFrame(ms){
+time=Math.max(0,Math.min(duration,ms));ms=time;slider.value=ms
+let last=ms>=duration,labels=ease((ms-12900)/1050)
+screen.hidden=last;$('solo').hidden=!last
+$('phase').textContent=last?'Message vérifié':ms<1200?'Tableau reconnu':ms<4450?'Retour à la grille':ms<5300?'La grille en couleurs':ms<8500?'La grille se déforme':ms<9200?'Le tableau':ms<12400?'Retour à la grille':ms<12900?'La grille en couleurs':'Les lettres apparaissent'
+if(last)return
+let amount=1-ease((ms-1200)/3250)+ease((ms-5300)/3200)-ease((ms-9200)/3200)
+ctx.clearRect(0,0,W,H);ctx.globalAlpha=1
+drawShapes(amount)
+let photo=1-ease((ms-450)/740)
+if(photo>0){ctx.globalAlpha=photo;ctx.drawImage(pic,(W-w)/2,(H-h)/2,w,h)}
+ctx.globalAlpha=labels;ctx.textAlign='center';ctx.textBaseline='middle'
+ctx.strokeStyle='#191919b0';ctx.fillStyle='white'
+for(let b of blocks){ctx.font='bold '+b.side*.53+'px Arial';ctx.lineWidth=b.side*.045;ctx.strokeText(b.c,b.x,b.y);ctx.fillText(b.c,b.x,b.y)}
+ctx.globalAlpha=1}
+function show(ms,play=false,until=duration){
+cancelAnimationFrame(raf);paintFrame(ms);start=performance.now()-ms
+running=play;pause.textContent=play?'Pause':'Lire'
+if(play){function tick(now){
+paintFrame(Math.min(until,now-start))
+if(time<until)raf=requestAnimationFrame(tick)
+else{running=false;pause.textContent='Lire'}}raf=requestAnimationFrame(tick)}}
+$('solo').textContent=msg||'Texte vide';wrap.hidden=false;document.body.style.overflow='hidden'
+slider.oninput=()=>show(+slider.value)
+pause.onclick=()=>show(time>=duration?0:time,!running)
+$('again').onclick=()=>show(0,true)
+$('morph').onclick=()=>show(4700,true,12750)
+$('still').onclick=()=>show(14500)
+$('only').onclick=()=>show(duration)
+$('dismiss').onclick=()=>{cancelAnimationFrame(raf);wrap.hidden=true;document.body.style.overflow=''}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)show(4600);else show(0,true)}
+function project(points){
+let [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=points
+let a=x1-x2,b=x3-x2,c=y1-y2,d=y3-y2,e=x0-x1+x2-x3,f=y0-y1+y2-y3
+let det=a*d-b*c
+check(Math.abs(det)>1e-6,'Reprends les quatre coins dans l’ordre.')
+let g=(e*d-b*f)/det,h=(a*f-e*c)/det
+return (x,y)=>[(x0+(x1-x0+g*x1)*x+(x3-x0+h*x3)*y)/(1+g*x+h*y),(y0+(y1-y0+g*y1)*x+(y3-y0+h*y3)*y)/(1+g*x+h*y)]}
+function phoneRead(m,data,w,h,points){
+let list=m.layout==='series'?m.panels:[m],k=list.length
+check(k>=1&&k<=3&&(!points.length||points.length===4*k),'Place tous les coins demandés.')
+let maps=Array.from({length:k},(_,i)=>points.length?project(points.slice(4*i,4*i+4)):(x,y)=>[(i+x)/k,y])
+return list.map((part,i)=>{
+check(part.layout!=='series'&&part.regions.length<=1632)
+let regions=part.regions.map(r=>{
+let [x,y]=r.samplePoints[0],u=i+x,j=Math.max(0,Math.min(k-1,Math.floor(u)))
+check(Number.isInteger(r.logicalIndex)&&r.logicalIndex>=0&&r.logicalIndex<part.regions.length)
+return {...r,samplePoints:[maps[j](u-j,y)]}})
+return {...recover({...part,regions},data,w,h),regions,part}})}
+function startPhone(){
+document.body.classList.add('reading');$('reader').hidden=false
+let m,img,pts=[],demo=false,cv=$('framePhoto'),g=cv.getContext('2d')
+if(location.hash.startsWith('#c=')){
+try{m=restore(location.hash.slice(3));$('welcome').textContent='QR reconnu. '+(m.panels?'Photographie les '+m.panels.length+' panneaux ensemble.':'Photographie ton tableau.')+' La lecture reste sur ton téléphone.';$('legacy').hidden=true;$('example').hidden=true}
+catch{$('welcome').textContent='QR illisible. Scanne à nouveau ou importe le manifeste.'}}
+function say(t=''){$('response').textContent=t;$('message').textContent=''}
+function draw(){
+if(!img)return
+let k=m?.panels?.length||1
+g.drawImage(img,0,0,cv.width,cv.height)
+pts.forEach(([x,y],i)=>{g.fillStyle='#ffbe25';g.strokeStyle='#222';g.lineWidth=2;g.beginPath();g.arc(x*cv.width,y*cv.height,7,0,7);g.fill();g.stroke()})
+$('guidePhoto').textContent=pts.length===4*k?'Coins sélectionnés.':(!pts.length?'PNG entier ? Lance la lecture directement. Pour une photo, touche les quatre coins de chaque toile, de gauche à droite. ':'')+'Panneau '+(1+Math.floor(pts.length/4))+' · '+['haut gauche','haut droite','bas droite','bas gauche'][pts.length%4]}
+async function picture(file){
+if(!file)return
+say();pts=[];img?.close();img=null;$('preview').hidden=true
+let raw=await createImageBitmap(file),s=Math.min(1,4800/raw.width,3200/raw.height)
+if(s<1){img=await createImageBitmap(raw,{resizeWidth:Math.round(raw.width*s),resizeHeight:Math.round(raw.height*s)});raw.close()}else img=raw
+cv.width=1000;cv.height=Math.max(1,Math.round(1000*img.height/img.width));$('preview').hidden=false;draw();if(m&&!demo&&Math.abs(img.width/img.height-(m.panels?.length||1))<.001)$('go').click()}
+$('manifestFile').onchange=async e=>{say();m=null;pts=[];try{m=JSON.parse(await e.target.files[0].text());check(m.schemaVersion===1);demo=false;draw()}catch{m=null;say('Manifeste illisible.')}}
+$('take').onclick=()=>$('camera').click()
+$('choose').onclick=()=>$('imageFile').click()
+for(let id of ['camera','imageFile'])$(id).onchange=e=>{if(demo){m=null;demo=false}picture(e.target.files[0]).catch(()=>say('Image illisible. Essaie un PNG ou un JPEG.'));e.target.value=''}
+cv.onclick=e=>{if(!m)return say('Choisis le manifeste en premier.');if(pts.length>=4*(m.panels?.length||1))return
+let r=cv.getBoundingClientRect();pts.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);say();draw();if(pts.length===4*(m.panels?.length||1))$('go').click()}
+$('resetPoints').onclick=()=>{pts=[];say();draw()};$('undoPoint').onclick=()=>{pts.pop();say();draw()}
+$('go').onclick=()=>{say();if(!m||!img)return say('Sélectionne le manifeste et une image.')
+try{let c=document.createElement('canvas');c.width=img.width;c.height=img.height
+let b=c.getContext('2d');b.drawImage(img,0,0);let t=phoneRead(m,b.getImageData(0,0,c.width,c.height).data,c.width,c.height,pts)
+say('Message vérifié');reveal(img,t,m)}
+catch{say('Lecture non vérifiée. Vérifie le manifeste et les quatre coins de chaque toile, ou utilise le PNG original.')}}
+$('example').onclick=async()=>{try{$('manifestFile').value='';m=await (await fetch('exemple.json')).json();demo=true;await picture(await (await fetch('exemple.png')).blob());$('go').click()}catch{say('Exemple indisponible.')}}
+}
+
+if(/\/lire(?:\/index\.html|\/)?$/.test(location.pathname)||location.search.includes('lire'))startPhone();else{$('format').value='3';update()}
+</script></html>
